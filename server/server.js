@@ -4,9 +4,9 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 const path = require("path");
 const helmet = require("helmet");
-const rateLimit = require("express-rate-limit");
-const errorHandler = require("./middleware/errorHandler");
 
+const errorHandler = require("./middleware/errorHandler");
+const { globalLimiter } = require("./middleware/rateLimit");
 // Load environment variables from repo root .env (so server can be started from /server)
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 dotenv.config({ path: path.resolve(__dirname, "./.env") });
@@ -21,12 +21,6 @@ app.set("trust proxy", 1);
 app.use(helmet());
 
 // Rate limiter - 100 requests per 15 min per IP
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: { msg: "Too many requests from this IP, please try again later." },
-});
-app.use("/api/auth", limiter);
 
 // Core Middleware
 const allowedOrigins = [
@@ -70,6 +64,7 @@ app.use(
     credentials: true,
   }),
 );
+app.use(express.json());
 app.use(express.json());
 
 // Import routes
